@@ -1,0 +1,22 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio 2012
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "KrustyKrab", "KrustyKrab\Project2.vcxproj", "{D843FC21-DF11-4C16-AC4E-C5416E2EFA2B}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution Items", "{5DD4A8F9-6891-4A21-B59A-164B69663E85}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Win32 = Debug|Win32
+		Release|Win32 = Release|Win32
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{D843FC21-DF11-4C16-AC4E-C5416E2EFA2B}.Debug|Win32.ActiveCfg = Debug|Win32
+		{D843FC21-DF11-4C16-AC4E-C5416E2EFA2B}.Debug|Win32.Build.0 = Debug|Win32
+		{D843FC21-DF11-4C16-AC4E-C5416E2EFA2B}.Release|Win32.ActiveCfg = Release|Win32
+		{D843FC21-DF11-4C16-AC4E-C5416E2EFA2B}.Release|Win32.Build.0 = Release|Win32
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+EndGlobal
