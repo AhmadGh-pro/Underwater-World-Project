@@ -611,7 +611,7 @@ void RestaurantBackRooms::DrawRoomDividerWalls(int metalTexture)
 // =====================================================
 void RestaurantBackRooms::DrawDiningPartition(int metalTexture)
 {
-    const float left = KrustyKrabLayout::ROOM_LEFT_X;
+    const float left = -7.80f;
     const float right = KrustyKrabLayout::ROOM_RIGHT_X;
     const float zBack = KrustyKrabLayout::ROOM_PARTITION_BACK_Z;
     const float zFront = KrustyKrabLayout::ROOM_PARTITION_FRONT_Z;

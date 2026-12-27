@@ -7,6 +7,9 @@
 #include "texture.h"
 #include "Restaurant/KrustyKrabLayout.h"
 
+// Which room is being redrawn for the night lamps (-1 = normal draw).
+static int lightRoom = -1;
+
 // =====================================================
 // Constructor
 // =====================================================
@@ -41,13 +44,84 @@ bool KrustyKrab::Initialize()
     textures.metalWall = LoadTexture(
         (char*)"Textures\\restorant body\\metalwall.bmp"
     );
-	cashierArea.Initialize();
+
+    cashierArea.Initialize();
+    office.Initialize();
 
     return textures.roofWood >= 0 &&
            textures.greenFloor >= 0 &&
            textures.woodPillars >= 0 &&
            textures.door >= 0 &&
            textures.metalWall >= 0;
+}
+
+// =====================================================
+// Opaque interior. Parts that never move are stored in
+// display lists, so they are built once only.
+// =====================================================
+void KrustyKrab::DrawInterior()
+{
+    static GLuint shellList = 0, hallList = 0, kitchenList = 0;
+
+    const bool all = (lightRoom < 0);
+    const bool hall = all || lightRoom == RestaurantLamps::HALL;
+    const bool kitchenRoom = all || lightRoom == RestaurantLamps::KITCHEN;
+    const bool restRoom = all || lightRoom == RestaurantLamps::RESTROOM;
+
+    // 1. Foundation, floor, arches, roof and supports.
+    if (!glIsList(shellList))
+    {
+        shellList = glGenLists(1);
+        glNewList(shellList, GL_COMPILE);
+        structure.DrawFoundation(textures);
+        interior.DrawFloor(textures);
+        structure.DrawSideArches(textures);
+        roof.Draw(textures);
+        interior.DrawSupportColumns(textures);
+        glEndList();
+    }
+    glCallList(shellList);
+
+    // 2. Rear wall, back rooms and their doors (they move).
+    if (kitchenRoom || restRoom)
+        facade.DrawBack(textures, doors.Angle(RestaurantDoors::BACK));
+    backRooms.Draw(textures, doors);
+
+    // 3. Dining hall.
+    if (hall)
+    {
+        if (!glIsList(hallList))
+        {
+            hallList = glGenLists(1);
+            glNewList(hallList, GL_COMPILE);
+            cashier.Draw();
+            furniture.Draw();
+            glEndList();
+        }
+        glCallList(hallList);
+        cashierArea.Draw(textures);
+    }
+
+    // 4. Kitchen.
+    if (kitchenRoom)
+    {
+        if (!glIsList(kitchenList))
+        {
+            kitchenList = glGenLists(1);
+            glNewList(kitchenList, GL_COMPILE);
+            kitchen.Draw();
+            glEndList();
+        }
+        glCallList(kitchenList);
+    }
+
+    // 5. Restroom.
+    if (restRoom)
+        restroom.Draw(textures, doors.Angle(RestaurantDoors::STALL));
+
+    // 6. Office (it has its own lamp pass).
+    if (all)
+        office.Draw();
 }
 
 // =====================================================
@@ -59,50 +133,43 @@ void KrustyKrab::Draw()
     glPushMatrix();
 
     // Keep the restaurant centered on the circular plaza.
+    // Everything below must stay between Push and Pop.
     glTranslatef(
         KrustyKrabLayout::WORLD_CENTER_X,
         0.0f,
         KrustyKrabLayout::WORLD_CENTER_Z
     );
 
-    // 1. Foundation and green interior floor.
-    structure.DrawFoundation(textures);
-    interior.DrawFloor(textures);
+    DrawInterior();
+    lamps.Draw();
 
-    // 2. External supporting arches and the barrel roof.
-    structure.DrawSideArches(textures);
-    roof.Draw(textures);
+    // Reflection in the restroom mirror.
+    if (restroom.BeginMirror())
+    {
+        interior.DrawFloor(textures);
+        roof.Draw(textures);
+        facade.DrawBack(textures, doors.Angle(RestaurantDoors::BACK));
+        backRooms.Draw(textures, doors);
+        restroom.Draw(textures, doors.Angle(RestaurantDoors::STALL));
+        lamps.Draw();
+        restroom.EndMirror();
+    }
 
-    // 3. Rear wooden wall and slightly +X-shifted, lowered metal service door.
-    facade.DrawBack(textures, doors.Angle(RestaurantDoors::BACK));
+    // Night: add the light of the lamps, room by room.
+    for (int room = 0; room < RestaurantLamps::ROOMS; room++)
+    {
+        if (lamps.BeginRoomLight(room))
+        {
+            lightRoom = room;
+            DrawInterior();
+            lightRoom = -1;
+            lamps.EndRoomLight();
+        }
+    }
+    office.DrawLampLight();
+    lamps.DrawOutsideGlow();
 
-    // 4. Rear room block: office, kitchen, restroom, arched portals and centered service hatch.
-    backRooms.Draw(textures, doors);
-
-    // 5. Interior supports (one left, one right).
-    interior.DrawSupportColumns(textures);
-
-    // 6. Rowboat-shaped cashier counter, aligned with the food hatch.
-    cashier.Draw();
-	cashierArea.Draw(textures);
-
-	// 7.tables
-	furniture.Draw();
-
-	// 8.restRoom
-	restroom.Draw(textures, doors.Angle(RestaurantDoors::STALL));
-
-if (restroom.BeginMirror())
-{
-    interior.DrawFloor(textures);
-    roof.Draw(textures);
-    facade.DrawBack(textures, doors.Angle(RestaurantDoors::BACK));
-    backRooms.Draw(textures, doors);
-    restroom.Draw(textures, doors.Angle(RestaurantDoors::STALL));
-    restroom.EndMirror();
-}
-
-    // 9.ront and side glass are drawn after opaque geometry.
+    // Glass is last, and drawn once only.
     facade.DrawFront(textures, doors.Angle(RestaurantDoors::MAIN));
     facade.DrawSides();
 

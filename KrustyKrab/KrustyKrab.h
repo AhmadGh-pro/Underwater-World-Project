@@ -11,6 +11,9 @@
 #include "Restaurant/RestaurantCashierArea.h"
 #include "Restaurant/RestaurantDoors.h"
 #include "Restaurant/RestaurantRestroom.h"
+#include "Restaurant/RestaurantOffice.h"
+#include "Restaurant/RestaurantKitchen.h"
+#include "Restaurant/RestaurantLamps.h"
 // =====================================================
 // Main restaurant controller.
 // It loads shared textures and delegates drawing to components.
@@ -48,5 +51,9 @@ private:
 	RestaurantCashierArea cashierArea;
 	RestaurantDoors doors;
 	RestaurantRestroom restroom;
+	RestaurantOffice office;
+	RestaurantKitchen kitchen;
+	RestaurantLamps lamps;
+	void DrawInterior();
 	
 };
