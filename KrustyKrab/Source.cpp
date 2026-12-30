@@ -719,6 +719,10 @@ int WINAPI WinMain(HINSTANCE	hInstance,			// Instance
 
 					Key(keys, (keys['E'] ? 9.0f : 3.0f) * deltaTime);
 
+					restaurant.UpdateSound((float)MyCamera.Position.x,
+						(float)MyCamera.Position.y,
+						(float)MyCamera.Position.z, deltaTime);
+
 					DrawGLScene();
 					SwapBuffers(hDC);
 									

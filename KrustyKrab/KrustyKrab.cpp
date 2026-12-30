@@ -47,6 +47,9 @@ bool KrustyKrab::Initialize()
 
     cashierArea.Initialize();
     office.Initialize();
+    kitchen.Initialize();
+    fish.Initialize();
+    sound.Initialize();
 
     return textures.roofWood >= 0 &&
            textures.greenFloor >= 0 &&
@@ -100,6 +103,7 @@ void KrustyKrab::DrawInterior()
         }
         glCallList(hallList);
         cashierArea.Draw(textures);
+        fish.DrawCustomers();
     }
 
     // 4. Kitchen.
@@ -113,6 +117,7 @@ void KrustyKrab::DrawInterior()
             glEndList();
         }
         glCallList(kitchenList);
+        kitchen.DrawChef();
     }
 
     // 5. Restroom.
@@ -174,4 +179,7 @@ void KrustyKrab::Draw()
     facade.DrawSides();
 
     glPopMatrix();
+
+    // Outside the Push/Pop: the street uses world coordinates.
+    fish.DrawStreet();
 }

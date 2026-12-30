@@ -386,6 +386,8 @@ void RestaurantOffice::DrawLampLight() const
     glEnable(GL_BLEND);
     glBlendFunc(GL_DST_COLOR, GL_ONE);
     glDepthFunc(GL_LEQUAL);
+    glEnable(GL_POLYGON_OFFSET_FILL);      // stops night flickering
+    glPolygonOffset(-1.0f, -2.0f);
     glDepthMask(GL_FALSE);
 
     for (int pass = 0; pass < 2; pass++)

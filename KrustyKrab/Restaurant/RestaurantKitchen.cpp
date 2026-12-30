@@ -12,6 +12,10 @@ static const float RIGHT_WALL = 4.40f;     // face of the restroom divider
 static const float STOVE_X    = 0.0f;      // under the serving window
 static const float FRYER_GAP  = 0.95f;     // fryer to the right of the stove
 static const float CUPBOARD_X = 2.85f;     // on the back wall
+static const float CHEF_X      = 0.22f;    // SpongeBob, in front of the stove
+static const float CHEF_Z      = -2.55f;
+static const float CHEF_YAW    = 0.0f;     // 0 = facing the stove (+Z)
+static const float CHEF_HEIGHT = 1.80f;
 
 // Box with a normal on every face.
 static void Box(float x1, float y1, float z1, float x2, float y2, float z2)
@@ -60,6 +64,17 @@ static void Cap(float x, float y, float z, float r)
         glVertex3f(x + cosf(a) * r, y, z - sinf(a) * r);
     }
     glEnd();
+}
+
+bool RestaurantKitchen::Initialize()
+{
+    return chef.Load("models/Kitchen", "spongebob.mdl");
+}
+
+void RestaurantKitchen::DrawChef() const
+{
+    chef.Draw(CHEF_X, KrustyKrabLayout::FLOOR_Y, CHEF_Z,
+              CHEF_YAW, CHEF_HEIGHT);
 }
 
 void RestaurantKitchen::Draw() const
