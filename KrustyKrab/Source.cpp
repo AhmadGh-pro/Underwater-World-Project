@@ -16,6 +16,9 @@ Camera MyCamera;
 KrustyKrab restaurant;
 Environment environment;
 
+// Collision: true = on, false = off (key C toggles it while running).
+bool collisionOn = true;
+
 void Key(bool* keys, float speed)
 {
     // Forward and backward movement
@@ -717,7 +720,20 @@ int WINAPI WinMain(HINSTANCE	hInstance,			// Instance
 					environment.Update(deltaTime);
 					restaurant.Update(deltaTime);
 
+					if (keys['C'])
+					{
+						collisionOn = !collisionOn;
+						keys['C'] = false;
+					}
+					restaurant.SetCollision(collisionOn);
+
+					const Vector3dStruct oldPosition = MyCamera.Position;
+
 					Key(keys, (keys['E'] ? 9.0f : 3.0f) * deltaTime);
+
+					restaurant.Collide(oldPosition.x, oldPosition.y,
+						oldPosition.z, MyCamera.Position.x,
+						MyCamera.Position.y, MyCamera.Position.z);
 
 					restaurant.UpdateSound((float)MyCamera.Position.x,
 						(float)MyCamera.Position.y,

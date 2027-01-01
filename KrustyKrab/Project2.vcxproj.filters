@@ -84,6 +84,9 @@
     <ClCompile Include="Restaurant\RestaurantSound.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="Restaurant\RestaurantCollision.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="Restaurant\RestaurantLamps.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -165,6 +168,9 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Restaurant\RestaurantSound.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Restaurant\RestaurantCollision.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Restaurant\RestaurantLamps.h">

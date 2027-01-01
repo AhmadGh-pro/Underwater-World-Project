@@ -16,6 +16,7 @@
 #include "Restaurant/RestaurantLamps.h"
 #include "Restaurant/RestaurantFish.h"
 #include "Restaurant/RestaurantSound.h"
+#include "Restaurant/RestaurantCollision.h"
 #include "Restaurant/KrustyKrabLayout.h"
 // =====================================================
 // Main restaurant controller.
@@ -33,6 +34,22 @@ public:
     void Draw();
 	// openDoors
 	void Update(float deltaTime) { doors.Update(deltaTime); fish.Update(deltaTime); }
+
+    // Turn collision on or off (true / false).
+    void SetCollision(bool on) { collision.enabled = on; }
+
+    // Keeps a move (world coordinates) out of solid things.
+    void Collide(float oldX, float oldY, float oldZ,
+                 float& x, float& y, float& z) const
+    {
+        const float cx = KrustyKrabLayout::WORLD_CENTER_X;
+        const float cz = KrustyKrabLayout::WORLD_CENTER_Z;
+        float localX = x - cx, localZ = z - cz;
+        collision.Resolve(oldX - cx, oldY, oldZ - cz,
+                          localX, y, localZ, doors);
+        x = localX + cx;
+        z = localZ + cz;
+    }
 
     // Camera position in world coordinates.
     void UpdateSound(float x, float y, float z, float deltaTime)
@@ -65,6 +82,7 @@ private:
 	RestaurantKitchen kitchen;
 	RestaurantFish fish;
 	RestaurantSound sound;
+	RestaurantCollision collision;
 	RestaurantLamps lamps;
 	void DrawInterior();
 	
