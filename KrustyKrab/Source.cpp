@@ -11,11 +11,11 @@
 #include <stdlib.h>
 #include "KrustyKrab.h"
 #include "Environment.h"
-
+#include "RocketPad/RocketPad.h"
 Camera MyCamera;
 KrustyKrab restaurant;
 Environment environment;
-
+RocketPad rocketPad;
 void Key(bool* keys, float speed)
 {
     // Forward and backward movement
@@ -254,7 +254,8 @@ int InitGL(GLvoid)										// All Setup For OpenGL Goes Here
 
 		return FALSE;
 	}
-
+	if (!rocketPad.Initialize())
+    return FALSE;
 	return TRUE;	// Initialization Went OK
 }
 
@@ -297,6 +298,11 @@ int DrawGLScene(GLvoid)						//الرسم هنا
     environment.DrawWorld(nightMode);
 
     // 4. Restaurant
+
+	if (keys[VK_SPACE]) { rocketPad.Launch(); keys[VK_SPACE] = false; }
+if (keys['R']) { rocketPad.Reset(); keys['R'] = false; }
+rocketPad.Draw();
+
     restaurant.Draw();
 
     return TRUE;
@@ -716,6 +722,7 @@ int WINAPI WinMain(HINSTANCE	hInstance,			// Instance
 
 					environment.Update(deltaTime);
 					restaurant.Update(deltaTime);
+					rocketPad.Update(deltaTime);
 
 					Key(keys, (keys['E'] ? 9.0f : 3.0f) * deltaTime);
 
