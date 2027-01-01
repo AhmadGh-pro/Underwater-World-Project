@@ -16,11 +16,13 @@ public:
 
     void Launch();
     void Reset();
+    bool Blocks(float x, float y, float z) const;
 
 private:
     bool launched;
     float flightTime;
     int asphaltTexture;
+    int metalTexture;
     GLUquadric* quadric;
 
     void DrawStreet();

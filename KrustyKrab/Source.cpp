@@ -723,9 +723,16 @@ int WINAPI WinMain(HINSTANCE	hInstance,			// Instance
 					environment.Update(deltaTime);
 					restaurant.Update(deltaTime);
 					rocketPad.Update(deltaTime);
-
+					float oldX = (float)MyCamera.Position.x;
+					float oldZ = (float)MyCamera.Position.z;
 					Key(keys, (keys['E'] ? 9.0f : 3.0f) * deltaTime);
-
+					if (rocketPad.Blocks((float)MyCamera.Position.x,
+                     (float)MyCamera.Position.y,
+                     (float)MyCamera.Position.z))
+		 			{
+					  MyCamera.Position.x = oldX;
+					  MyCamera.Position.z = oldZ;
+			  		}
 					restaurant.UpdateSound((float)MyCamera.Position.x,
 						(float)MyCamera.Position.y,
 						(float)MyCamera.Position.z, deltaTime);
