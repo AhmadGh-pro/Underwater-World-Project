@@ -86,6 +86,7 @@
     <ClCompile Include="Restaurant\RestaurantStructure.cpp" />
     <ClCompile Include="Restaurant\StaticModel.cpp" />
     <ClCompile Include="Restaurant\WoodGeometry.cpp" />
+    <ClCompile Include="RocketPad\RocketPad.cpp" />
     <ClCompile Include="Source.cpp" />
     <ClCompile Include="texture.cpp" />
   </ItemGroup>
@@ -116,6 +117,7 @@
     <ClInclude Include="Restaurant\StaticModel.h" />
     <ClInclude Include="Restaurant\SwingDoor.h" />
     <ClInclude Include="Restaurant\WoodGeometry.h" />
+    <ClInclude Include="RocketPad\RocketPad.h" />
     <ClInclude Include="texture.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
