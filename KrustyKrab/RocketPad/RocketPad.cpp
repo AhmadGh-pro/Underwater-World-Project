@@ -47,7 +47,9 @@ void RocketPad::Launch()
     {
         launched = true;
         flightTime = 0.0f;
- 
+	launched = true;
+flightTime = 0.0f;
+mciSendStringA("play rocket from 0", NULL, 0, NULL);
 
     }
 }
