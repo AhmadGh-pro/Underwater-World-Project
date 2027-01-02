@@ -16,6 +16,8 @@ Camera MyCamera;
 KrustyKrab restaurant;
 Environment environment;
 RocketPad rocketPad;
+bool collisionOn = true;
+
 void Key(bool* keys, float speed)
 {
     // Forward and backward movement
@@ -723,16 +725,22 @@ int WINAPI WinMain(HINSTANCE	hInstance,			// Instance
 					environment.Update(deltaTime);
 					restaurant.Update(deltaTime);
 					rocketPad.Update(deltaTime);
-					float oldX = (float)MyCamera.Position.x;
-					float oldZ = (float)MyCamera.Position.z;
-					Key(keys, (keys['E'] ? 9.0f : 3.0f) * deltaTime);
-					if (rocketPad.Blocks((float)MyCamera.Position.x,
-                     (float)MyCamera.Position.y,
-                     (float)MyCamera.Position.z))
-		 			{
-					  MyCamera.Position.x = oldX;
-					  MyCamera.Position.z = oldZ;
-			  		}
+
+			if (keys['C']) { collisionOn = !collisionOn; keys['C'] = false; }
+							restaurant.SetCollision(collisionOn);
+
+						const Vector3dStruct oldPosition = MyCamera.Position;
+				Key(keys, (keys['E'] ? 9.0f : 3.0f) * deltaTime);
+
+						restaurant.Collide(oldPosition.x, oldPosition.y, oldPosition.z,
+					   MyCamera.Position.x, MyCamera.Position.y, MyCamera.Position.z);
+		
+				    	if (collisionOn && rocketPad.Blocks((float)MyCamera.Position.x,
+					   (float)MyCamera.Position.y, (float)MyCamera.Position.z))
+						{
+					  MyCamera.Position.x = oldPosition.x;
+				      MyCamera.Position.z = oldPosition.z;
+						}
 					restaurant.UpdateSound((float)MyCamera.Position.x,
 						(float)MyCamera.Position.y,
 						(float)MyCamera.Position.z, deltaTime);

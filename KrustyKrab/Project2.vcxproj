@@ -79,6 +79,7 @@
     <ClCompile Include="Restaurant\RestaurantKitchen.cpp" />
     <ClCompile Include="Restaurant\RestaurantFish.cpp" />
     <ClCompile Include="Restaurant\RestaurantSound.cpp" />
+    <ClCompile Include="Restaurant\RestaurantCollision.cpp" />
     <ClCompile Include="Restaurant\RestaurantLamps.cpp" />
     <ClCompile Include="Restaurant\RestaurantOffice.cpp" />
     <ClCompile Include="Restaurant\RestaurantRestroom.cpp" />
@@ -108,6 +109,7 @@
     <ClInclude Include="Restaurant\RestaurantKitchen.h" />
     <ClInclude Include="Restaurant\RestaurantFish.h" />
     <ClInclude Include="Restaurant\RestaurantSound.h" />
+    <ClInclude Include="Restaurant\RestaurantCollision.h" />
     <ClInclude Include="Restaurant\RestaurantLamps.h" />
     <ClInclude Include="Restaurant\RestaurantOffice.h" />
     <ClInclude Include="Restaurant\RestaurantRestroom.h" />
