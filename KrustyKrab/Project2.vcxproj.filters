@@ -87,6 +87,9 @@
     <ClCompile Include="Restaurant\RestaurantLamps.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="JellyfishField\JellyfishField.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="camera.h">
@@ -168,6 +171,9 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Restaurant\RestaurantLamps.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="JellyfishField\JellyfishField.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>

@@ -11,10 +11,12 @@
 #include <stdlib.h>
 #include "KrustyKrab.h"
 #include "Environment.h"
+#include "JellyfishField/JellyfishField.h"
 
 Camera MyCamera;
 KrustyKrab restaurant;
 Environment environment;
+JellyfishField jellyfishField;
 
 void Key(bool* keys, float speed)
 {
@@ -299,6 +301,8 @@ int DrawGLScene(GLvoid)						//الرسم هنا
     // 4. Restaurant
     restaurant.Draw();
 
+	// 5. Jellyfishfield
+	jellyfishField.Draw(nightMode);
     return TRUE;
 }
 
@@ -716,6 +720,7 @@ int WINAPI WinMain(HINSTANCE	hInstance,			// Instance
 
 					environment.Update(deltaTime);
 					restaurant.Update(deltaTime);
+					jellyfishField.Update(deltaTime);
 
 					Key(keys, (keys['E'] ? 9.0f : 3.0f) * deltaTime);
 
