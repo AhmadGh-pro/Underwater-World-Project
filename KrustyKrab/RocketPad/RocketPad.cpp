@@ -3,12 +3,12 @@
 #include "../texture.h"
 #include <mmsystem.h>
 #pragma comment(lib, "winmm.lib")
-// World position of the pad (zone: x 45..65, z 6..28)
+ 
 static const float PAD_X = 55.0f;
 static const float PAD_Z = 17.0f;
 static const float PAD_TOP = 1.0f;
 
-// Flight: x = AMPLITUDE * sin(FREQUENCY * t), y = SPEED * t
+ 
 static const float AMPLITUDE = 2.0f;
 static const float FREQUENCY = 2.5f;
 static const float SPEED = 4.0f;
@@ -47,8 +47,7 @@ void RocketPad::Launch()
     {
         launched = true;
         flightTime = 0.0f;
-	launched = true;
-flightTime = 0.0f;
+
 mciSendStringA("play rocket from 0", NULL, 0, NULL);
 
     }
@@ -64,23 +63,23 @@ void RocketPad::Reset()
 
 void RocketPad::Update(float deltaTime)
 {
-    // Stop counting once the rocket is out of sight
+   
     if (launched && SPEED * flightTime < MAX_HEIGHT)
         flightTime += deltaTime;
 }
 
 void RocketPad::Draw()
 {
-    // Save the state so other zones are not affected
+    
     glPushAttrib(GL_ENABLE_BIT | GL_CURRENT_BIT | GL_TEXTURE_BIT);
     glEnable(GL_LIGHTING);
 
     DrawStreet();
 
-    glEnable(GL_TEXTURE_2D);             // metal texture for the whole pad
+    glEnable(GL_TEXTURE_2D);              
     glBindTexture(GL_TEXTURE_2D, metalTexture);
     glPushMatrix();
-    glTranslatef(PAD_X, 0.0f, PAD_Z);   // local coordinates from here
+    glTranslatef(PAD_X, 0.0f, PAD_Z);    
     DrawPlatform();
     DrawTower();
     DrawRocket();
@@ -89,7 +88,7 @@ void RocketPad::Draw()
     glPopAttrib();
 }
 
-// Extends the main street from x = 30 to the pad
+ 
 void RocketPad::DrawStreet()
 {
     glEnable(GL_TEXTURE_2D);
@@ -102,7 +101,7 @@ void RocketPad::DrawStreet()
     {
         for (float z = 28.0f; z < 38.0f; z += 1.0f)
         {
-            // Street is z 30..38; near the pad it also reaches z 28
+             
             if (z < 30.0f && x < PAD_X - 4.0f)
                 continue;
 
@@ -118,15 +117,13 @@ void RocketPad::DrawStreet()
     }
     glEnd();
 }
-
-// Box with its bottom center at (x, y, z)
-void RocketPad::DrawBox(float x, float y, float z, float w, float h, float d)
+ void RocketPad::DrawBox(float x, float y, float z, float w, float h, float d)
 {
     float x1 = x - w / 2, x2 = x + w / 2;
     float y1 = y, y2 = y + h;
     float z1 = z - d / 2, z2 = z + d / 2;
 
-    // One texture repeat every 3 units
+   
     float u = w / 3.0f, v = h / 3.0f, q = d / 3.0f;
 
     glBegin(GL_QUADS);
@@ -158,10 +155,10 @@ void RocketPad::DrawBox(float x, float y, float z, float w, float h, float d)
     glEnd();
 }
 
-// True if the camera would walk into the platform or the tower
+ 
 bool RocketPad::Blocks(float x, float y, float z) const
 {
-    const float half = 6.4f;   // platform half size + small margin
+    const float half = 6.4f;    
     return y < 10.0f &&
            fabsf(x - PAD_X) < half && fabsf(z - PAD_Z) < half;
 }
@@ -171,7 +168,7 @@ void RocketPad::DrawPlatform()
     glColor3f(0.55f, 0.55f, 0.58f);
     DrawBox(0.0f, 0.0f, 0.0f, 12.0f, PAD_TOP, 12.0f);
 
-    glColor3f(0.9f, 0.75f, 0.1f);       // yellow launch spot
+    glColor3f(0.9f, 0.75f, 0.1f);       
     DrawBox(0.0f, PAD_TOP, 0.0f, 3.0f, 0.05f, 3.0f);
 }
 
@@ -179,7 +176,7 @@ void RocketPad::DrawTower()
 {
     glColor3f(0.7f, 0.15f, 0.1f);
 
-    // Two columns with horizontal bars
+    
     DrawBox(-4.0f, PAD_TOP, -0.8f, 0.3f, 8.0f, 0.3f);
     DrawBox(-4.0f, PAD_TOP, 0.8f, 0.3f, 8.0f, 0.3f);
     for (int i = 1; i <= 5; i++)
@@ -188,7 +185,7 @@ void RocketPad::DrawTower()
 
 void RocketPad::DrawRocket()
 {
-    if (launched)   // draw the sine path behind the rocket
+    if (launched) 
     {
         glPushAttrib(GL_ENABLE_BIT | GL_CURRENT_BIT | GL_LINE_BIT);
         glDisable(GL_LIGHTING);
@@ -210,34 +207,33 @@ void RocketPad::DrawRocket()
     float x = AMPLITUDE * sinf(FREQUENCY * t);
     float y = SPEED * t;
 
-    // Lean the rocket along the path direction
+    
     float dx = launched ? AMPLITUDE * FREQUENCY * cosf(FREQUENCY * t) : 0.0f;
     float tilt = -atan2f(dx, SPEED) * 180.0f / 3.14159265f * 0.4f;
     if (t < 1.0f)
-        tilt *= t;   // start upright, then lean smoothly
-
+        tilt *= t;   
     glPushMatrix();
     glTranslatef(x, PAD_TOP + 0.8f + y, 0.0f);
     glRotatef(tilt, 0.0f, 0.0f, 1.0f);
 
-    // Body (GLU cylinders grow along Z, so rotate it to point up)
+     
     glColor3f(0.92f, 0.92f, 0.95f);
     glPushMatrix();
     glRotatef(-90.0f, 1.0f, 0.0f, 0.0f);
     gluCylinder(quadric, 0.8, 0.8, 4.0, 32, 8);
 
-    glColor3f(0.85f, 0.1f, 0.1f);       // nose cone
+    glColor3f(0.85f, 0.1f, 0.1f);      
     glTranslatef(0.0f, 0.0f, 4.0f);
     gluCylinder(quadric, 0.8, 0.0, 1.8, 32, 8);
     glPopMatrix();
 
-    glColor3f(0.2f, 0.6f, 0.9f);        // round window
+    glColor3f(0.2f, 0.6f, 0.9f);         
     glPushMatrix();
     glTranslatef(0.0f, 2.8f, 0.8f);
     gluDisk(quadric, 0.0, 0.35, 24, 1);
     glPopMatrix();
 
-    glColor3f(0.85f, 0.1f, 0.1f);       // four fins
+    glColor3f(0.85f, 0.1f, 0.1f);       
     for (int i = 0; i < 4; i++)
     {
         glPushMatrix();
@@ -251,13 +247,13 @@ void RocketPad::DrawRocket()
         glPopMatrix();
     }
 
-    if (launched)                       // flickering flame under the rocket
+    if (launched)                        
     {
         float length = 1.5f + 0.4f * sinf(t * 40.0f);
         glPushAttrib(GL_ENABLE_BIT | GL_CURRENT_BIT);
         glDisable(GL_LIGHTING);
         glDisable(GL_TEXTURE_2D);
-        glRotatef(90.0f, 1.0f, 0.0f, 0.0f);   // point down
+        glRotatef(90.0f, 1.0f, 0.0f, 0.0f);  
         glColor3f(1.0f, 0.45f, 0.0f);
         gluCylinder(quadric, 0.6, 0.0, length, 24, 1);
         glColor3f(1.0f, 0.9f, 0.2f);
