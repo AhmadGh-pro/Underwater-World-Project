@@ -37,7 +37,7 @@ static const Seat SEATS[] =
 
 // ---- Walkers: pearl, thin fish, orange fish ----
 static const float STREET_START = -29.0f;
-static const float STREET_END   =  29.0f;
+static const float STREET_END   =  61.0f;
 static const float STREET_Y     =  0.05f;
 static const float LANE_Z[]     = { 34.4f, 31.2f, 33.0f };   // world Z
 static const float WALK_SPEED[] = { 1.50f, 1.70f, 1.10f };

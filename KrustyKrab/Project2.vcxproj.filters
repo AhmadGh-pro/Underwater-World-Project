@@ -84,10 +84,16 @@
     <ClCompile Include="Restaurant\RestaurantSound.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="Restaurant\RestaurantCollision.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="Restaurant\RestaurantLamps.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="JellyfishField\JellyfishField.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="RocketPad\RocketPad.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>
@@ -170,10 +176,41 @@
     <ClInclude Include="Restaurant\RestaurantSound.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="Restaurant\RestaurantCollision.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
     <ClInclude Include="Restaurant\RestaurantLamps.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="JellyfishField\JellyfishField.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="RocketPad\RocketPad.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="Marina\Shapes.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="Marina\Vehicles.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="Marina\Marina.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="Marina\Shapes.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Marina\MarinaLayout.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Marina\Vehicles.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Marina\Marina.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>

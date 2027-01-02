@@ -26,7 +26,7 @@ static const float FAR_DISTANCE  = 4.3f;
 
 // ---- The world around the restaurant (world coordinates) ----
 static const int WATER_OUTSIDE = 700;
-static const int WATER_INSIDE  = 250;
+static const int WATER_INSIDE  = 700;
 static const int ISLAND_VOLUME = 550;
 static const int BUBBLE_VOLUME = 600;
 static const int BOAT_VOLUME   = 450;
@@ -215,6 +215,16 @@ void RestaurantSound::UpdateWorld(float x, float y, float z,
     {
         waterVolume = water;
         Volume("water", waterVolume);
+    }
+
+    // Check once a second that the water is still playing.
+    static float waterCheck = 0.0f;
+    waterCheck -= deltaTime;
+    if (waterCheck <= 0.0f)
+    {
+        waterCheck = 1.0f;
+        if (IsStopped("water"))
+            Mci("play water from 0 repeat");
     }
 
     bubbleTimer -= deltaTime;

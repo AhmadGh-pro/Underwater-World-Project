@@ -874,7 +874,7 @@ void Environment::DrawRoads()
     const float branchEndZ = 34.0f;
 
     // Limited main street section
-    const float mainStreetMinX = -30.0f;
+    const float mainStreetMinX = -45.0f;   // لجوّا حقل القناديل
     const float mainStreetMaxX =  30.0f;
 
     const float mainStreetMinZ = 30.0f;

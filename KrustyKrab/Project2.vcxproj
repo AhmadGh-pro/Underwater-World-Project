@@ -81,6 +81,7 @@
     <ClCompile Include="Restaurant\RestaurantKitchen.cpp" />
     <ClCompile Include="Restaurant\RestaurantFish.cpp" />
     <ClCompile Include="Restaurant\RestaurantSound.cpp" />
+    <ClCompile Include="Restaurant\RestaurantCollision.cpp" />
     <ClCompile Include="Restaurant\RestaurantLamps.cpp" />
     <ClCompile Include="Restaurant\RestaurantOffice.cpp" />
     <ClCompile Include="Restaurant\RestaurantRestroom.cpp" />
@@ -88,6 +89,7 @@
     <ClCompile Include="Restaurant\RestaurantStructure.cpp" />
     <ClCompile Include="Restaurant\StaticModel.cpp" />
     <ClCompile Include="Restaurant\WoodGeometry.cpp" />
+    <ClCompile Include="RocketPad\RocketPad.cpp" />
     <ClCompile Include="Source.cpp" />
     <ClCompile Include="texture.cpp" />
   </ItemGroup>
@@ -110,6 +112,7 @@
     <ClInclude Include="Restaurant\RestaurantKitchen.h" />
     <ClInclude Include="Restaurant\RestaurantFish.h" />
     <ClInclude Include="Restaurant\RestaurantSound.h" />
+    <ClInclude Include="Restaurant\RestaurantCollision.h" />
     <ClInclude Include="Restaurant\RestaurantLamps.h" />
     <ClInclude Include="Restaurant\RestaurantOffice.h" />
     <ClInclude Include="Restaurant\RestaurantRestroom.h" />
@@ -119,9 +122,21 @@
     <ClInclude Include="Restaurant\StaticModel.h" />
     <ClInclude Include="Restaurant\SwingDoor.h" />
     <ClInclude Include="Restaurant\WoodGeometry.h" />
+    <ClInclude Include="RocketPad\RocketPad.h" />
     <ClInclude Include="texture.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
   </ImportGroup>
+  <ItemGroup>
+    <ClCompile Include="Marina\Shapes.cpp" />
+    <ClCompile Include="Marina\Vehicles.cpp" />
+    <ClCompile Include="Marina\Marina.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="Marina\Shapes.h" />
+    <ClInclude Include="Marina\MarinaLayout.h" />
+    <ClInclude Include="Marina\Vehicles.h" />
+    <ClInclude Include="Marina\Marina.h" />
+  </ItemGroup>
 </Project>

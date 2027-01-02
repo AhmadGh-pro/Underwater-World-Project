@@ -18,29 +18,43 @@ namespace
 {
     const float PI = 3.14159265f;
 
-    // مكان الحقل: يسار المطعم، بعيد عن الساحة والشارع
-    const float CENTER_X = -66.0f;
-    const float CENTER_Z = 0.0f;
-    const float RADIUS_X = 32.0f;   // عرض المنطقة من المطعم لبرا
-    const float RADIUS_Z = 55.0f;   // طولها
+    const float CENTER_X = -64.0f;
+    const float CENTER_Z = 34.0f;
+    const float GATE_HALF = 5.0f;
+    const float SIGN_X = -28.0f;
+    const float SIGN_OFFSET_Z = 6.0f;
+    const unsigned long INTRO_PERIOD_MS = 9000;
+    const float RADIUS_X = 32.0f;
+    const float RADIUS_Z = 55.0f;
 
-    // ساحة رفع الأثقال
-    const float GYM_X = -66.0f;
-    const float GYM_Z = -34.0f;
+    const float GYM_X = -64.0f;
+    const float GYM_Z = 0.0f;
 
     bool NearGym(float x, float z)
     {
         return fabsf(x - GYM_X) < 11.0f && fabsf(z - GYM_Z) < 9.0f;
     }
 
-    // رقم شبه عشوائي ثابت بين 0 و 1
+    const int TABLE_SIZE = 1021;
+
     float Noise(int i, float k)
     {
-        float v = sinf(i * k) * 43758.5453f;
-        return v - floorf(v);
+        static float table[TABLE_SIZE];
+        static bool filled = false;
+        if (!filled)
+        {
+            unsigned int seed = 2027;
+            for (int n = 0; n < TABLE_SIZE; n++)
+            {
+                seed = seed * 1103515245u + 12345u;
+                table[n] = ((seed >> 16) & 0x7FFF) / 32768.0f;
+            }
+            filled = true;
+        }
+        unsigned int index = (unsigned int)i * 31u + (unsigned int)(k * 100.0f);
+        return table[index % TABLE_SIZE];
     }
 
-    // نفس ارتفاع قاع البحر الموجود بـ Environment
     float Height(float x, float z)
     {
         float dx = x < -75.0f ? -75.0f - x : (x > 75.0f ? x - 75.0f : 0.0f);
@@ -50,7 +64,6 @@ namespace
         return 1.2f * sinf(x * 0.25f) * cosf(z * 0.22f) * t * t * (3.0f - 2.0f * t);
     }
 
-    // نقطة على صخرة: كرة مشوهة حتى تبين طبيعية
     void RockPoint(int seed, int i, int j, float p[3])
     {
         int k = i % 10;
@@ -62,7 +75,6 @@ namespace
         p[2] = sinf(b) * sinf(a) * r;
     }
 
-    // مثلث مع الناظم تبعه (للإضاءة)
     void Triangle(const float a[3], const float b[3], const float c[3])
     {
         float u[3] = { b[0] - a[0], b[1] - a[1], b[2] - a[2] };
@@ -95,7 +107,6 @@ namespace
         glPopMatrix();
     }
 
-    // اسطوانة على محور Y (لأغصان وأنابيب المرجان)
     void Tube(float bottom, float top, float height)
     {
         glBegin(GL_QUAD_STRIP);
@@ -110,7 +121,6 @@ namespace
         glEnd();
     }
 
-    // مرجان متفرع: كل غصن بيطلع منه ثلاثة أصغر (recursion)
     void Branch(float length, float radius, int depth)
     {
         Tube(radius, radius * 0.6f, length);
@@ -141,60 +151,62 @@ namespace
         glNormal3f(-1, 0, 0); glVertex3f(-x, -y, -z); glVertex3f(-x, -y, z); glVertex3f(-x, y, z);  glVertex3f(-x, y, -z);
         glEnd();
     }
-
-    // صندوق مزوّد بإحداثيات UV (لرأس سبونج بوب، الجذع، الشورت، الأحذية)
+    // ====================
+    //Spongpop
+    //===================
     void TexturedBox(float sx, float sy, float sz,
         float u0 = 0.0f, float v0 = 0.0f, float u1 = 1.0f, float v1 = 1.0f)
     {
         float x = sx * 0.5f, y = sy * 0.5f, z = sz * 0.5f;
         glBegin(GL_QUADS);
-        // أمام (+Z)
+        // 1.أمام 
         glNormal3f(0, 0, 1);
-        glTexCoord2f(u0, v0); glVertex3f(-x, -y, z);
-        glTexCoord2f(u1, v0); glVertex3f(x, -y, z);
-        glTexCoord2f(u1, v1); glVertex3f(x, y, z);
-        glTexCoord2f(u0, v1); glVertex3f(-x, y, z);
-        // خلف (-Z)
+        glVertex3f(-x, -y, z);
+        glVertex3f(x, -y, z);
+        glVertex3f(x, y, z);
+        glVertex3f(-x, y, z);
+        //2. خلف 
         glNormal3f(0, 0, -1);
         glTexCoord2f(u1, v0); glVertex3f(-x, -y, -z);
         glTexCoord2f(u1, v1); glVertex3f(-x, y, -z);
         glTexCoord2f(u0, v1); glVertex3f(x, y, -z);
         glTexCoord2f(u0, v0); glVertex3f(x, -y, -z);
-        // يمين (+X)
+        //3. يمين 
         glNormal3f(1, 0, 0);
         glTexCoord2f(u0, v0); glVertex3f(x, -y, z);
         glTexCoord2f(u1, v0); glVertex3f(x, -y, -z);
         glTexCoord2f(u1, v1); glVertex3f(x, y, -z);
         glTexCoord2f(u0, v1); glVertex3f(x, y, z);
-        // يسار (-X)
+        // 4.يسار 
         glNormal3f(-1, 0, 0);
-        glTexCoord2f(u0, v0); glVertex3f(-x, -y, -z);
-        glTexCoord2f(u0, v1); glVertex3f(-x, y, -z);
-        glTexCoord2f(u1, v1); glVertex3f(-x, y, z);
-        glTexCoord2f(u1, v0); glVertex3f(-x, -y, z);
-        // أعلى (+Y)
+        glVertex3f(-x, -y, -z);
+        glVertex3f(-x, y, -z);
+        glVertex3f(-x, y, z);
+        glVertex3f(-x, -y, z);
+        //5. أعلى 
         glNormal3f(0, 1, 0);
-        glTexCoord2f(u0, v1); glVertex3f(-x, y, z);
-        glTexCoord2f(u1, v1); glVertex3f(x, y, z);
-        glTexCoord2f(u1, v0); glVertex3f(x, y, -z);
-        glTexCoord2f(u0, v0); glVertex3f(-x, y, -z);
-        // أسفل (-Y)
+        glVertex3f(-x, y, z);
+        glVertex3f(x, y, z);
+        glVertex3f(x, y, -z);
+        glVertex3f(-x, y, -z);
+        //6. أسفل
         glNormal3f(0, -1, 0);
-        glTexCoord2f(u0, v0); glVertex3f(-x, -y, -z);
-        glTexCoord2f(u1, v0); glVertex3f(x, -y, -z);
-        glTexCoord2f(u1, v1); glVertex3f(x, -y, z);
-        glTexCoord2f(u0, v1); glVertex3f(-x, -y, z);
+        glVertex3f(-x, -y, -z);
+        glVertex3f(x, -y, -z);
+        glVertex3f(x, -y, z);
+        glVertex3f(-x, -y, z);
         glEnd();
     }
 
-    // كرة مزوّدة بـ UV (للعضلات والكتف والساعد)
+    //=========================
+    //mucsuls
+    //=========================
     void TexturedBall(float x, float y, float z, float sx, float sy, float sz)
     {
         static GLUquadric* q = NULL;
         if (!q)
         {
             q = gluNewQuadric();
-            gluQuadricTexture(q, GL_TRUE);
             gluQuadricNormals(q, GLU_SMOOTH);
         }
         glPushMatrix();
@@ -228,7 +240,9 @@ namespace
         glPopMatrix();
     }
 
-    // بار أثقال
+     // ==========
+    // bar
+   //===========
     void Barbell(float length, float plate)
     {
         glColor3f(0.75f, 0.75f, 0.80f);
@@ -243,14 +257,15 @@ namespace
         }
     }
 
-    // ملفات الموديل والأصوات: عدّل الأسماء حسب ملفاتك
+    //=============
+    //Model and tuxtrs
+    //============
     char MODEL_FILE[] = "JellyfishField\\model\\Gym\\Larry.3ds";
     char TEXTURE_FILE[] = "JellyfishField\\model\\Gym\\body.bmp";
     const float MODEL_HEIGHT = 3.5f;
-    const float MODEL_TILT = 90.0f;   // إذا طلع نايم حطها -90
+    const float MODEL_TILT = 90.0f;
 
-    // ضع رقم التكستشر (GLuint) هنا إذا كنت تحمّلها وتريد تطبيقها على سبونج بوب
-    GLuint SPONGE_TEX_ID = 0;
+   
 
     bool FileExists(const char* name)
     {
@@ -264,7 +279,7 @@ namespace
     {
         char command[200];
         sprintf_s(command, "open \"%s\" type mpegvideo alias %s", file, alias);
-        mciSendStringA(command, NULL, 0, NULL);   // إذا مفتوح من قبل ما بيصير شي
+        mciSendStringA(command, NULL, 0, NULL);
         sprintf_s(command, "play %s from 0", alias);
         mciSendStringA(command, NULL, 0, NULL);
     }
@@ -279,7 +294,6 @@ namespace
         glPopMatrix();
     }
 
-    // نقطة على قبة القنديل (a حول المحور، b من القمة للأسفل)
     void DomePoint(float r, float a, float b)
     {
         float x = sinf(b) * cosf(a);
@@ -289,7 +303,6 @@ namespace
         glVertex3f(x * r, y * r * 0.75f, z * r);
     }
 
-    // جزء من القبة
     void DomePatch(float r, float a1, float a2, float b1, float b2, int slices, int stacks)
     {
         for (int s = 0; s < stacks; s++)
@@ -311,7 +324,8 @@ namespace
 
 JellyfishField::JellyfishField() : time(0.0f), staticList(0), liftTime(0.0f), lifting(true), keyWasDown(false),
 wasAtTop(false), listenerNear(false), modelTried(false), greeted(false),
-model(NULL), modelScale(1.0f), modelMinY(0.0f)
+model(NULL), modelScale(1.0f), modelMinY(0.0f),
+introActive(false), introStart(0)
 {
     for (int i = 0; i < COUNT; i++)
     {
@@ -321,11 +335,12 @@ model(NULL), modelScale(1.0f), modelMinY(0.0f)
         jellies[i].x = CENTER_X + cosf(angle) * dist * RADIUS_X;
         jellies[i].z = CENTER_Z + sinf(angle) * dist * RADIUS_Z;
         if (NearGym(jellies[i].x, jellies[i].z))
-            jellies[i].z = -jellies[i].z;   // بعيد عن الساحة
+            jellies[i].z = -jellies[i].z;
         jellies[i].y = Height(jellies[i].x, jellies[i].z) + 2.0f + Noise(i, 39.425f) * 5.0f;
-        jellies[i].size = 0.45f + Noise(i, 93.989f) * 0.5f;
+        jellies[i].size = 0.3f + Noise(i, 93.989f) * 0.8f;
+        jellies[i].speed = 0.6f + Noise(i, 15.3f) * 0.9f;
         jellies[i].phase = Noise(i, 27.17f) * 2.0f * PI;
-        jellies[i].blue = (i % 7 == 0);   // أغلبهم زهري وقليل أزرق
+        jellies[i].blue = (i % 7 == 0);
     }
 
     for (int i = 0; i < GRASS; i++)
@@ -364,7 +379,9 @@ void JellyfishField::DrawGround() const
                 float d = (float)(r + k) / rings;
                 float x = CENTER_X + cosf(a) * d * RADIUS_X;
                 float z = CENTER_Z - sinf(a) * d * RADIUS_Z;
-                glVertex3f(x, Height(x, z) + 0.08f, z);
+                float shade = 0.85f + 0.15f * sinf(x * 0.3f) * cosf(z * 0.23f);
+                glColor3f(0.42f * shade, 0.70f * shade, 0.28f * shade);
+                glVertex3f(x, Height(x, z) + 0.03f, z);
             }
         }
         glEnd();
@@ -373,19 +390,18 @@ void JellyfishField::DrawGround() const
 
 void JellyfishField::DrawRocks() const
 {
-    // حلقة صخور حول المنطقة، مع فتحة للدخول من جهة المطعم
     for (int i = 0; i < 64; i++)
     {
         float a = i * 2.0f * PI / 64.0f;
-        if (cosf(a) > 0.95f) continue;
+        if (cosf(a) > 0.0f && fabsf(sinf(a) * (RADIUS_Z - 1.0f)) < GATE_HALF + 2.5f) continue;
 
-        float x = CENTER_X + cosf(a) * (RADIUS_X - 1.0f);
-        float z = CENTER_Z + sinf(a) * (RADIUS_Z - 1.0f);
+        float jitter = (Noise(i, 3.7f) - 0.5f) * 1.6f;
+        float x = CENTER_X + cosf(a) * (RADIUS_X - 1.0f + jitter);
+        float z = CENTER_Z + sinf(a) * (RADIUS_Z - 1.0f + jitter);
         glColor3f(0.48f, 0.42f, 0.52f);
         Rock(i, x, z, 1.3f + Noise(i, 45.17f) * 2.2f);
     }
 
-    // صخور متفرقة بالداخل
     for (int i = 0; i < 24; i++)
     {
         float a = Noise(i, 66.6f) * 2.0f * PI;
@@ -397,7 +413,9 @@ void JellyfishField::DrawRocks() const
         Rock(100 + i, x, z, 0.6f + Noise(i, 73.3f));
     }
 }
-
+  //=======
+ // corals
+//==========
 void JellyfishField::DrawCorals() const
 {
     static const float colors[4][3] = {
@@ -425,7 +443,6 @@ void JellyfishField::DrawCorals() const
         }
         else
         {
-            // مرجان أنبوبي
             for (int t = 0; t < 7; t++)
             {
                 glPushMatrix();
@@ -438,20 +455,20 @@ void JellyfishField::DrawCorals() const
         glPopMatrix();
     }
 }
-
+  //======= 
+ //gym
+//========
 void JellyfishField::DrawGym() const
 {
     glPushMatrix();
     glTranslatef(GYM_X, 0.0f, GYM_Z);
 
-    // أرضية خشب
     glColor3f(0.60f, 0.40f, 0.22f);
     glPushMatrix();
     glTranslatef(0.0f, 0.15f, 0.0f);
     Box(18.0f, 0.3f, 14.0f);
     glPopMatrix();
 
-    // ثلاث محطات: خفيف، وسط، تقيل
     for (int i = 0; i < 3; i++)
     {
         float plate = 0.5f + i * 0.25f;
@@ -473,7 +490,6 @@ void JellyfishField::DrawGym() const
         glPopMatrix();
     }
 
-    // دمبلات على الأرض
     for (int i = 0; i < 6; i++)
     {
         glPushMatrix();
@@ -482,7 +498,6 @@ void JellyfishField::DrawGym() const
         glPopMatrix();
     }
 
-    // بوابة الساحة
     glColor3f(0.90f, 0.70f, 0.15f);
     for (int side = -1; side <= 1; side += 2)
     {
@@ -499,22 +514,21 @@ void JellyfishField::DrawGym() const
     glPopMatrix();
 }
 
-// كبسة G بتوقف وبتشغل التمرين
+  //============================
+ // trenning movment and sound
+//=============================
 void JellyfishField::UpdateAthlete(float deltaTime)
 {
-    bool down = (GetAsyncKeyState('G') & 0x8000) != 0;
-    if (down && !keyWasDown) lifting = !lifting;
-    keyWasDown = down;
-
-    if (lifting) liftTime += deltaTime;
+    liftTime += deltaTime;
 
     bool atTop = sinf(liftTime * 2.5f) > 0.9f;
     if (atTop && !wasAtTop && listenerNear) PlayWav("JellyfishField\\sounds\\lift.wav", "gymLift");
     wasAtTop = atTop;
 }
 
-
-// قرص مسطح للعيون، البؤبؤ، البقع، والنمش
+  //=======================
+ // fsce and body spongpop
+//=======================
 void Disk(float x, float y, float z, float rx, float ry, float rotY = 0.0f)
 {
     glPushMatrix();
@@ -532,7 +546,7 @@ void Disk(float x, float y, float z, float rx, float ry, float rotY = 0.0f)
     glPopMatrix();
 }
 
-// سبونج بوب الرياضي: جاهز لإضافة التيكستشر عبر SPONGE_TEX_ID
+
 // سبونج بوب الرياضي مع كل الملامح مرسومة مباشرة بـ OpenGL
 void JellyfishField::DrawAthlete() const
 {
@@ -544,17 +558,17 @@ void JellyfishField::DrawAthlete() const
     glTranslatef(GYM_X, 0.3f, GYM_Z + 1.8f);
     glDisable(GL_TEXTURE_2D);
 
-    // 1) الأرجل والجوارب والأحذية
+    // 1) leg
     glColor3f(0.96f, 0.90f, 0.22f);
     TexturedBall(-0.38f, 0.42f, 0.0f, 0.08f, 0.42f, 0.08f);
     TexturedBall(0.38f, 0.42f, 0.0f, 0.08f, 0.42f, 0.08f);
 
-    // جوارب بيضاء
+    // Socks
     glColor3f(0.95f, 0.95f, 0.95f);
     TexturedBall(-0.38f, 0.26f, 0.0f, 0.09f, 0.10f, 0.09f);
     TexturedBall(0.38f, 0.26f, 0.0f, 0.09f, 0.10f, 0.09f);
 
-    // أحذية سوداء
+    // shoes
     glColor3f(0.08f, 0.08f, 0.10f);
     glPushMatrix();
     glTranslatef(-0.38f, 0.10f, 0.08f);
@@ -566,28 +580,28 @@ void JellyfishField::DrawAthlete() const
     TexturedBox(0.24f, 0.20f, 0.36f);
     glPopMatrix();
 
-    // 2) الشورت البني + حزام + ربطة عنق حمراء
+    // 2) short
     glColor3f(0.45f, 0.25f, 0.10f);
     glPushMatrix();
     glTranslatef(0.0f, 0.98f, 0.0f);
     TexturedBox(1.10f, 0.45f, 0.62f);
     glPopMatrix();
 
-    // قميص أبيض قصير تحت الربطة
+    // shirt
     glColor3f(0.96f, 0.96f, 0.96f);
     glPushMatrix();
     glTranslatef(0.0f, 1.18f, 0.32f);
     TexturedBox(0.55f, 0.14f, 0.04f);
     glPopMatrix();
 
-    // ربطة عنق حمراء
+    // red 3kda
     glColor3f(0.85f, 0.10f, 0.10f);
     glPushMatrix();
     glTranslatef(0.0f, 1.04f, 0.34f);
     TexturedBox(0.14f, 0.36f, 0.05f);
     glPopMatrix();
 
-    // 3) الصدر والعضلات + بقع الإسفنج الخضراء
+    // mucsuls and hbob
     glColor3f(0.98f, 0.92f, 0.20f);
     glPushMatrix();
     glTranslatef(0.0f, 1.85f, 0.0f);
@@ -600,14 +614,14 @@ void JellyfishField::DrawAthlete() const
     TexturedBall(-0.16f, 1.62f, 0.36f, 0.18f, 0.22f, 0.16f);
     TexturedBall(0.16f, 1.62f, 0.36f, 0.18f, 0.22f, 0.16f);
 
-    // بقع على الصدر والبطن
+    // hole 
     glColor3f(0.55f, 0.62f, 0.12f);
     Disk(-0.56f, 2.10f, 0.72f, 0.11f, 0.14f);
     Disk(0.32f, 2.02f, 0.72f, 0.13f, 0.10f);
     Disk(-0.22f, 1.44f, 0.45f, 0.08f, 0.07f);
     Disk(0.48f, 1.56f, 0.42f, 0.09f, 0.08f);
 
-    // 4) رأس سبونج بوب المكعّب + عصبة الرأس الزرقاء
+    // head and blue rabta
     glColor3f(0.98f, 0.92f, 0.20f);
     glPushMatrix();
     glTranslatef(0.0f, 3.05f, 0.05f);
@@ -620,25 +634,25 @@ void JellyfishField::DrawAthlete() const
     TexturedBox(1.24f, 0.18f, 0.98f);
     glPopMatrix();
 
-    // 5) ملامح الوجه الأمامي (+Z)
+    // face
     float faceZ = 0.52f;
 
-    // العيون البيضاء
+    // eyes
     glColor3f(1.0f, 1.0f, 1.0f);
     Disk(-0.24f, 3.22f, faceZ, 0.18f, 0.20f);
     Disk(0.24f, 3.22f, faceZ, 0.18f, 0.20f);
 
-    // البؤبؤ الأزرق
+    // blue eyes
     glColor3f(0.08f, 0.55f, 0.90f);
     Disk(-0.24f, 3.21f, faceZ + 0.01f, 0.08f, 0.09f);
     Disk(0.24f, 3.21f, faceZ + 0.01f, 0.08f, 0.09f);
 
-    // مركز أسود للبؤبؤ
+    //center eyes
     glColor3f(0.04f, 0.04f, 0.05f);
     Disk(-0.24f, 3.21f, faceZ + 0.02f, 0.04f, 0.04f);
     Disk(0.24f, 3.21f, faceZ + 0.02f, 0.04f, 0.04f);
 
-    // حواجب غاضبة
+    //hoajb
     glColor3f(0.06f, 0.06f, 0.08f);
     glLineWidth(3.5f);
     glBegin(GL_LINES);
@@ -646,18 +660,18 @@ void JellyfishField::DrawAthlete() const
     glVertex3f(0.42f, 3.42f, faceZ + 0.02f); glVertex3f(0.06f, 3.28f, faceZ + 0.02f);
     glEnd();
 
-    // الأنف
+    // nose
     glColor3f(0.95f, 0.87f, 0.15f);
     TexturedBall(-0.02f, 3.07f, faceZ + 0.06f, 0.08f, 0.07f, 0.14f);
 
-    // النمش الأحمر على الخدين
+    // red namach
     glColor3f(0.85f, 0.15f, 0.12f);
     Disk(-0.43f, 3.05f, faceZ + 0.01f, 0.025f, 0.025f);
     Disk(-0.48f, 2.98f, faceZ + 0.01f, 0.025f, 0.025f);
     Disk(0.43f, 3.05f, faceZ + 0.01f, 0.025f, 0.025f);
     Disk(0.48f, 2.98f, faceZ + 0.01f, 0.025f, 0.025f);
 
-    // الفم المفتوح (داكن) + الأسنان البيضاء
+    // mouth
     glColor3f(0.32f, 0.05f, 0.08f);
     glPushMatrix();
     glTranslatef(0.0f, 2.83f, faceZ + 0.01f);
@@ -674,7 +688,7 @@ void JellyfishField::DrawAthlete() const
     TexturedBox(0.11f, 0.10f, 0.02f);
     glPopMatrix();
 
-    // 6) الأذرع العضلية الموصولة بالبار + بقع خفيفة
+    //  arm
     for (int side = -1; side <= 1; side += 2)
     {
         float elbowX = side * 1.55f;
@@ -703,7 +717,7 @@ void JellyfishField::DrawAthlete() const
         Disk(side * 1.20f, 2.25f + up * 0.6f, 0.44f, 0.09f, 0.08f);
     }
 
-    // 7) البار
+    // bar
     glPushMatrix();
     glTranslatef(0.0f, barY, 0.5f);
     Barbell(4.2f, 0.65f);
@@ -715,7 +729,7 @@ void JellyfishField::DrawAthlete() const
 
 void JellyfishField::DrawModel() const
 {
-    if (!modelTried)   // بيتحمّل مرة وحدة
+    if (!modelTried)
     {
         modelTried = true;
         if (FileExists(MODEL_FILE))
@@ -730,7 +744,6 @@ void JellyfishField::DrawModel() const
                     model->Materials[i].textured = true;
                 }
 
-            // منحسب الطول من النقاط المرسومة، بعد الدوران
             float minY = 1e9f, maxY = -1e9f;
             float t = MODEL_TILT * PI / 180.0f;
             for (int i = 0; i < model->numObjects; i++)
@@ -755,12 +768,11 @@ void JellyfishField::DrawModel() const
     glPushAttrib(GL_ALL_ATTRIB_BITS);
     glPushClientAttrib(GL_CLIENT_VERTEX_ARRAY_BIT);
 
-    // x, z, العرض, الطول
     const float spots[4][4] = {
         {  6.0f,  1.8f, 1.0f, 1.0f },
-        { -6.0f,  1.8f, 1.0f, 0.7f },   // قصير
-        {  7.0f, -5.0f, 0.9f, 1.4f },   // طويل
-        { -7.0f, -5.0f, 1.5f, 1.0f }    // عريض
+        { -6.0f,  1.8f, 1.0f, 0.7f },
+        {  7.0f, -5.0f, 0.9f, 1.4f },
+        { -7.0f, -5.0f, 1.5f, 1.0f }
     };
 
     glEnable(GL_NORMALIZE);
@@ -782,7 +794,8 @@ void JellyfishField::DrawModel() const
     glPopClientAttrib();
     glPopAttrib();
 }
-
+//======
+// grass
 void JellyfishField::DrawGrass(bool nightMode) const
 {
     if (nightMode) glColor3f(0.08f, 0.35f, 0.20f);
@@ -796,8 +809,9 @@ void JellyfishField::DrawGrass(bool nightMode) const
         float sway = sinf(time * 1.5f + x + z) * 0.15f;
         float ground = Height(x, z);
         if (NearGym(x, z)) continue;
+        if (x > -45.0f && fabsf(z - CENTER_Z) < 4.5f) continue;
 
-        for (int b = -1; b <= 1; b++)   // ثلاث أوراق
+        for (int b = -1; b <= 1; b++)
         {
             float bx = x + b * 0.15f;
             glVertex3f(bx - 0.07f, ground, z);
@@ -807,21 +821,21 @@ void JellyfishField::DrawGrass(bool nightMode) const
     }
     glEnd();
 }
-
+  //===============
+ //Jellyfish
+//=================
 void JellyfishField::DrawJellyfish(const Jellyfish& j, bool nightMode) const
 {
-    float t = time * 2.0f + j.phase;
-    float pulse = sinf(t) * 0.12f;   // انقباض وانبساط
+    float t = time * 2.0f * j.speed + j.phase;
+    float pulse = sinf(t) * 0.12f;
 
     glPushMatrix();
     glTranslatef(j.x + sinf(time * 0.3f + j.phase) * 1.2f,
         j.y + sinf(t - 1.0f) * 0.35f,
         j.z + cosf(time * 0.25f + j.phase) * 1.2f);
 
-    // بالليل بيضووا (بدون إضاءة)
     if (nightMode) glDisable(GL_LIGHTING);
 
-    // الرأس
     glPushMatrix();
     glScalef(1.0f + pulse, 1.0f - pulse, 1.0f + pulse);
 
@@ -829,7 +843,6 @@ void JellyfishField::DrawJellyfish(const Jellyfish& j, bool nightMode) const
     else        glColor3f(1.0f, 0.50f, 0.75f);
     DomePatch(j.size, 0.0f, 2.0f * PI, 0.0f, PI * 0.55f, 20, 7);
 
-    // البقع
     if (j.blue) glColor3f(0.15f, 0.30f, 0.80f);
     else        glColor3f(0.80f, 0.15f, 0.50f);
     for (int s = 0; s < 5; s++)
@@ -839,7 +852,6 @@ void JellyfishField::DrawJellyfish(const Jellyfish& j, bool nightMode) const
     }
     glPopMatrix();
 
-    // الأرجل المتموجة
     if (j.blue) glColor3f(0.35f, 0.55f, 0.95f);
     else        glColor3f(0.95f, 0.40f, 0.68f);
 
@@ -864,55 +876,17 @@ void JellyfishField::DrawJellyfish(const Jellyfish& j, bool nightMode) const
 
     glPopMatrix();
 }
-
-void JellyfishField::Draw(bool nightMode) const
+// sound intro
+void JellyfishField::UpdateIntroSound(float camX, float camZ, bool inGym) const
 {
-    // حتى ما نأثر على رسم باقي المشروع
-    glPushAttrib(GL_ENABLE_BIT | GL_CURRENT_BIT | GL_LINE_BIT);
-
-    glEnable(GL_LIGHTING);
-    glDisable(GL_TEXTURE_2D);
-    glDisable(GL_CULL_FACE);
-
-    // الأرض والصخور والمرجان ثابتين: بنخزنهم مرة وحدة
-    if (staticList == 0)
-    {
-        staticList = glGenLists(1);
-        glNewList(staticList, GL_COMPILE);
-        DrawGround();
-        DrawRocks();
-        DrawCorals();
-        DrawGym();
-        glEndList();
-    }
-    glCallList(staticList);
-
-    // مكان الكاميرا من مصفوفة العرض
-    float m[16];
-    glGetFloatv(GL_MODELVIEW_MATRIX, m);
-    float camX = -(m[0] * m[12] + m[1] * m[13] + m[2] * m[14]);
-    float camZ = -(m[8] * m[12] + m[9] * m[13] + m[10] * m[14]);
-    float dx = camX - GYM_X, dz = camZ - GYM_Z;
-    listenerNear = fabsf(dx) < 9.0f && fabsf(dz) < 7.0f;   // على أرضية النادي
-
-    // صوت الرياضي لما تقرب منه
-    float vx = dx, vz = dz - 1.8f;
-    bool close = vx * vx + vz * vz < 7.0f * 7.0f;
-    if (close && !greeted) PlayWav("JellyfishField\\sounds\\muscles.wav", "gymVoice");
-    greeted = close;
-
-    // صوت الترحيب: 6 ثواني تشغيل، 3 ثواني سكوت، وبيتكرر طول ما إنت بالحقل وبرا النادي
-    static bool introActive = false;
-    static DWORD introStart = 0;
     float fx = (camX - CENTER_X) / RADIUS_X;
     float fz = (camZ - CENTER_Z) / RADIUS_Z;
     bool inField = fx * fx + fz * fz < 1.0f;
-    bool inGym = close || listenerNear;
 
     if (inField && !inGym)
     {
         DWORD now = GetTickCount();
-        if (!introActive || now - introStart >= 9000)   // 6 + 3 ثواني
+        if (!introActive || now - introStart >= INTRO_PERIOD_MS)
         {
             PlayWav("JellyfishField\\sounds\\intro.wav", "fieldIntro");
             introStart = now;
@@ -924,6 +898,42 @@ void JellyfishField::Draw(bool nightMode) const
         mciSendStringA("stop fieldIntro", NULL, 0, NULL);
         introActive = false;
     }
+}
+
+void JellyfishField::Draw(bool nightMode) const
+{
+    glPushAttrib(GL_ENABLE_BIT | GL_CURRENT_BIT | GL_LINE_BIT);
+
+    glEnable(GL_LIGHTING);
+    glDisable(GL_TEXTURE_2D);
+    glDisable(GL_CULL_FACE);
+
+    if (staticList == 0)
+    {
+        staticList = glGenLists(1);
+        glNewList(staticList, GL_COMPILE);
+        DrawGround();
+        DrawRocks();
+        DrawCorals();
+        DrawGym();
+        glEndList();
+    }
+    glCallList(staticList);
+    DrawSign();
+
+    float m[16];
+    glGetFloatv(GL_MODELVIEW_MATRIX, m);
+    float camX = -(m[0] * m[12] + m[1] * m[13] + m[2] * m[14]);
+    float camZ = -(m[8] * m[12] + m[9] * m[13] + m[10] * m[14]);
+    float dx = camX - GYM_X, dz = camZ - GYM_Z;
+    listenerNear = fabsf(dx) < 9.0f && fabsf(dz) < 7.0f;
+
+    float vx = dx, vz = dz - 1.8f;
+    bool close = vx * vx + vz * vz < 7.0f * 7.0f;
+    if (close && !greeted) PlayWav("JellyfishField\\sounds\\muscles.wav", "gymVoice");
+    greeted = close;
+
+    UpdateIntroSound(camX, camZ, close || listenerNear);
 
     DrawAthlete();
     DrawModel();
@@ -933,5 +943,139 @@ void JellyfishField::Draw(bool nightMode) const
     for (int i = 0; i < COUNT; i++)
         DrawJellyfish(jellies[i], nightMode);
 
+    glPopAttrib();
+}
+static bool InRockWall(float x, float z)
+{
+    if (x > CENTER_X && fabsf(z - CENTER_Z) < GATE_HALF) return false;
+
+    float ox = (x - CENTER_X) / (RADIUS_X + 1.0f), oz = (z - CENTER_Z) / (RADIUS_Z + 1.0f);
+    float ix = (x - CENTER_X) / (RADIUS_X - 3.0f), iz = (z - CENTER_Z) / (RADIUS_Z - 3.0f);
+    return ox * ox + oz * oz < 1.0f && ix * ix + iz * iz > 1.0f;
+}
+
+void JellyfishField::Collide(float oldX, float oldZ, float& x, float& z) const
+{
+    if (InRockWall(oldX, oldZ)) return;
+    if (InRockWall(x, oldZ)) x = oldX;
+    if (InRockWall(x, z))    z = oldZ;
+}
+
+static unsigned int MakeSignTexture()
+{
+    const int W = 512, H = 256;
+
+    BITMAPINFO info = {};
+    info.bmiHeader.biSize = sizeof(BITMAPINFOHEADER);
+    info.bmiHeader.biWidth = W;
+    info.bmiHeader.biHeight = H;
+    info.bmiHeader.biPlanes = 1;
+    info.bmiHeader.biBitCount = 32;
+
+    void* bits = NULL;
+    HDC dc = CreateCompatibleDC(NULL);
+    HBITMAP bitmap = CreateDIBSection(dc, &info, DIB_RGB_COLORS, &bits, NULL, 0);
+    HGDIOBJ oldBitmap = SelectObject(dc, bitmap);
+
+    RECT area = { 0, 0, W, H };
+    HBRUSH wood = CreateSolidBrush(RGB(150, 100, 52));
+    FillRect(dc, &area, wood);
+    DeleteObject(wood);
+
+    HPEN leg = CreatePen(PS_SOLID, 9, RGB(240, 130, 190));
+    HGDIOBJ oldPen = SelectObject(dc, leg);
+    for (int x = 55; x <= 145; x += 30)
+    {
+        POINT p[4] = { { x, 115 }, { x - 24, 150 }, { x + 24, 185 }, { x, 225 } };
+        PolyBezier(dc, p, 4);
+    }
+    HBRUSH head = CreateSolidBrush(RGB(255, 165, 210));
+    HGDIOBJ oldBrush = SelectObject(dc, head);
+    Pie(dc, 30, 35, 170, 195, 170, 115, 30, 115);
+
+    HBRUSH eye = CreateSolidBrush(RGB(60, 30, 70));
+    SelectObject(dc, eye);
+    SelectObject(dc, GetStockObject(NULL_PEN));
+    Ellipse(dc, 72, 75, 88, 95);
+    Ellipse(dc, 112, 75, 128, 95);
+
+    HFONT font = CreateFontW(72, 0, 0, 0, FW_BOLD, FALSE, FALSE, FALSE,
+        DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS,
+        ANTIALIASED_QUALITY, DEFAULT_PITCH, L"Arial");
+    HGDIOBJ oldFont = SelectObject(dc, font);
+    SetBkMode(dc, TRANSPARENT);
+    SetTextColor(dc, RGB(255, 240, 190));
+    RECT line1 = { 190, 40, W, 130 };
+    RECT line2 = { 190, 125, W, 215 };
+    DrawTextW(dc, L"Jellyfish", -1, &line1, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
+    DrawTextW(dc, L"Field", -1, &line2, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
+    GdiFlush();
+
+    static unsigned char rgb[W * H * 3];
+    const unsigned char* src = (const unsigned char*)bits;
+    for (int i = 0; i < W * H; i++)
+    {
+        rgb[i * 3 + 0] = src[i * 4 + 2];
+        rgb[i * 3 + 1] = src[i * 4 + 1];
+        rgb[i * 3 + 2] = src[i * 4 + 0];
+    }
+
+    unsigned int texture = 0;
+    glGenTextures(1, &texture);
+    glBindTexture(GL_TEXTURE_2D, texture);
+    glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, W, H, 0, GL_RGB, GL_UNSIGNED_BYTE, rgb);
+
+    SelectObject(dc, oldFont);
+    SelectObject(dc, oldPen);
+    SelectObject(dc, oldBrush);
+    SelectObject(dc, oldBitmap);
+    DeleteObject(font);
+    DeleteObject(leg);
+    DeleteObject(head);
+    DeleteObject(eye);
+    DeleteObject(bitmap);
+    DeleteDC(dc);
+    return texture;
+}
+
+void JellyfishField::DrawSign() const
+{
+    static unsigned int texture = 0;
+    const float X = SIGN_X, Z = CENTER_Z + SIGN_OFFSET_Z;
+    const float z1 = Z - 1.4f, z2 = Z + 1.4f;
+    const float y1 = 1.1f, y2 = 2.5f;
+
+    glPushAttrib(GL_ENABLE_BIT | GL_CURRENT_BIT | GL_TEXTURE_BIT);
+    if (texture == 0) texture = MakeSignTexture();
+
+    glDisable(GL_TEXTURE_2D);
+    glColor3f(0.40f, 0.25f, 0.12f);
+    static GLUquadric* q = gluNewQuadric();
+    glPushMatrix();
+    glTranslatef(X, 0.0f, Z);
+    glRotatef(-90.0f, 1.0f, 0.0f, 0.0f);
+    gluCylinder(q, 0.14, 0.14, y1 + 0.1f, 10, 1);
+    glPopMatrix();
+
+    glDisable(GL_LIGHTING);
+    glEnable(GL_TEXTURE_2D);
+    glBindTexture(GL_TEXTURE_2D, texture);
+    glTexEnvi(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_REPLACE);
+
+    glBegin(GL_QUADS);
+    glTexCoord2f(0, 0); glVertex3f(X + 0.16f, y1, z2);
+    glTexCoord2f(1, 0); glVertex3f(X + 0.16f, y1, z1);
+    glTexCoord2f(1, 1); glVertex3f(X + 0.16f, y2, z1);
+    glTexCoord2f(0, 1); glVertex3f(X + 0.16f, y2, z2);
+    glTexCoord2f(0, 0); glVertex3f(X - 0.16f, y1, z1);
+    glTexCoord2f(1, 0); glVertex3f(X - 0.16f, y1, z2);
+    glTexCoord2f(1, 1); glVertex3f(X - 0.16f, y2, z2);
+    glTexCoord2f(0, 1); glVertex3f(X - 0.16f, y2, z1);
+    glEnd();
+
+    glTexEnvi(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_MODULATE);
     glPopAttrib();
 }
