@@ -954,11 +954,47 @@ static bool InRockWall(float x, float z)
     return ox * ox + oz * oz < 1.0f && ix * ix + iz * iz > 1.0f;
 }
 
+static bool Near(float x, float z, float cx, float cz, float hx, float hz)
+{
+    return fabsf(x - cx) < hx && fabsf(z - cz) < hz;
+}
+
+static bool JellyBlocked(float x, float z)
+{
+    if (InRockWall(x, z)) return true;
+    if (Near(x, z, SIGN_X, CENTER_Z + SIGN_OFFSET_Z, 0.5f, 1.6f)) return true;
+
+    float gx = x - GYM_X, gz = z - GYM_Z;
+
+    for (int i = 0; i < 3; i++)                                 // barbell racks
+        if (Near(gx, gz, -5.5f + i * 5.5f, -2.0f, 2.2f, 0.7f)) return true;
+    if (Near(gx, gz, 0.0f, 4.5f, 6.9f, 0.6f)) return true;      // small weights
+    if (Near(gx, gz, -8.5f, 6.5f, 0.5f, 0.5f)) return true;     // posts
+    if (Near(gx, gz, 8.5f, 6.5f, 0.5f, 0.5f)) return true;
+    if (Near(gx, gz, 0.0f, 1.8f, 1.0f, 0.9f)) return true;      // athlete
+
+    const float larry[4][2] = { {6, 1.8f}, {-6, 1.8f}, {7, -5}, {-7, -5} };
+    for (int i = 0; i < 4; i++)
+        if (Near(gx, gz, larry[i][0], larry[i][1], 0.9f, 0.9f)) return true;
+
+    for (int i = 0; i < 24; i++)                                // inner rocks
+    {
+        float a = Noise(i, 66.6f) * 2.0f * PI;
+        float d = 0.2f + Noise(i, 19.19f) * 0.6f;
+        float rx = CENTER_X + cosf(a) * d * RADIUS_X;
+        float rz = CENTER_Z + sinf(a) * d * RADIUS_Z;
+        if (NearGym(rx, rz)) continue;
+        float r = 0.6f + Noise(i, 73.3f);
+        if (Near(x, z, rx, rz, r, r)) return true;
+    }
+    return false;
+}
+
 void JellyfishField::Collide(float oldX, float oldZ, float& x, float& z) const
 {
-    if (InRockWall(oldX, oldZ)) return;
-    if (InRockWall(x, oldZ)) x = oldX;
-    if (InRockWall(x, z))    z = oldZ;
+    if (JellyBlocked(oldX, oldZ)) return;
+    if (JellyBlocked(x, oldZ)) x = oldX;
+    if (JellyBlocked(x, z))    z = oldZ;
 }
 
 static unsigned int MakeSignTexture()
