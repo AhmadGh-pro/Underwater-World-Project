@@ -920,6 +920,29 @@ void JellyfishField::Draw(bool nightMode) const
     }
     glCallList(staticList);
     DrawSign();
+      //=================
+     //floor gym texturs
+    //===================
+    static GLTexture floorTex;
+    static bool floorLoaded = false;
+    if (!floorLoaded && FileExists("JellyfishField\\textures\\wood.bmp"))
+    {
+        floorTex.Load((char*)"JellyfishField\\textures\\wood.bmp");
+        floorLoaded = true;
+    }
+    if (floorLoaded)
+    {
+        floorTex.Use();
+        glColor3f(1.0f, 1.0f, 1.0f);
+        glNormal3f(0.0f, 1.0f, 0.0f);
+        glBegin(GL_QUADS);
+        glTexCoord2f(0, 0); glVertex3f(GYM_X - 9.0f, 0.31f, GYM_Z + 7.0f);
+        glTexCoord2f(4, 0); glVertex3f(GYM_X + 9.0f, 0.31f, GYM_Z + 7.0f);
+        glTexCoord2f(4, 6); glVertex3f(GYM_X + 9.0f, 0.31f, GYM_Z - 7.0f);
+        glTexCoord2f(0, 6); glVertex3f(GYM_X - 9.0f, 0.31f, GYM_Z - 7.0f);
+        glEnd();
+        glDisable(GL_TEXTURE_2D);
+    }
 
     float m[16];
     glGetFloatv(GL_MODELVIEW_MATRIX, m);
@@ -996,97 +1019,27 @@ void JellyfishField::Collide(float oldX, float oldZ, float& x, float& z) const
     if (JellyBlocked(x, oldZ)) x = oldX;
     if (JellyBlocked(x, z))    z = oldZ;
 }
-
-static unsigned int MakeSignTexture()
-{
-    const int W = 512, H = 256;
-
-    BITMAPINFO info = {};
-    info.bmiHeader.biSize = sizeof(BITMAPINFOHEADER);
-    info.bmiHeader.biWidth = W;
-    info.bmiHeader.biHeight = H;
-    info.bmiHeader.biPlanes = 1;
-    info.bmiHeader.biBitCount = 32;
-
-    void* bits = NULL;
-    HDC dc = CreateCompatibleDC(NULL);
-    HBITMAP bitmap = CreateDIBSection(dc, &info, DIB_RGB_COLORS, &bits, NULL, 0);
-    HGDIOBJ oldBitmap = SelectObject(dc, bitmap);
-
-    RECT area = { 0, 0, W, H };
-    HBRUSH wood = CreateSolidBrush(RGB(150, 100, 52));
-    FillRect(dc, &area, wood);
-    DeleteObject(wood);
-
-    HPEN leg = CreatePen(PS_SOLID, 9, RGB(240, 130, 190));
-    HGDIOBJ oldPen = SelectObject(dc, leg);
-    for (int x = 55; x <= 145; x += 30)
-    {
-        POINT p[4] = { { x, 115 }, { x - 24, 150 }, { x + 24, 185 }, { x, 225 } };
-        PolyBezier(dc, p, 4);
-    }
-    HBRUSH head = CreateSolidBrush(RGB(255, 165, 210));
-    HGDIOBJ oldBrush = SelectObject(dc, head);
-    Pie(dc, 30, 35, 170, 195, 170, 115, 30, 115);
-
-    HBRUSH eye = CreateSolidBrush(RGB(60, 30, 70));
-    SelectObject(dc, eye);
-    SelectObject(dc, GetStockObject(NULL_PEN));
-    Ellipse(dc, 72, 75, 88, 95);
-    Ellipse(dc, 112, 75, 128, 95);
-
-    HFONT font = CreateFontW(72, 0, 0, 0, FW_BOLD, FALSE, FALSE, FALSE,
-        DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS,
-        ANTIALIASED_QUALITY, DEFAULT_PITCH, L"Arial");
-    HGDIOBJ oldFont = SelectObject(dc, font);
-    SetBkMode(dc, TRANSPARENT);
-    SetTextColor(dc, RGB(255, 240, 190));
-    RECT line1 = { 190, 40, W, 130 };
-    RECT line2 = { 190, 125, W, 215 };
-    DrawTextW(dc, L"Jellyfish", -1, &line1, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
-    DrawTextW(dc, L"Field", -1, &line2, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
-    GdiFlush();
-
-    static unsigned char rgb[W * H * 3];
-    const unsigned char* src = (const unsigned char*)bits;
-    for (int i = 0; i < W * H; i++)
-    {
-        rgb[i * 3 + 0] = src[i * 4 + 2];
-        rgb[i * 3 + 1] = src[i * 4 + 1];
-        rgb[i * 3 + 2] = src[i * 4 + 0];
-    }
-
-    unsigned int texture = 0;
-    glGenTextures(1, &texture);
-    glBindTexture(GL_TEXTURE_2D, texture);
-    glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, W, H, 0, GL_RGB, GL_UNSIGNED_BYTE, rgb);
-
-    SelectObject(dc, oldFont);
-    SelectObject(dc, oldPen);
-    SelectObject(dc, oldBrush);
-    SelectObject(dc, oldBitmap);
-    DeleteObject(font);
-    DeleteObject(leg);
-    DeleteObject(head);
-    DeleteObject(eye);
-    DeleteObject(bitmap);
-    DeleteDC(dc);
-    return texture;
-}
-
+  //=======================
+ //sign jellyfish field
+//=======================
 void JellyfishField::DrawSign() const
 {
-    static unsigned int texture = 0;
+    static GLTexture sign;
+    static bool loaded = false;
+    const char* FILE_NAME = "JellyfishField\\textures\\sign.bmp";
+
     const float X = SIGN_X, Z = CENTER_Z + SIGN_OFFSET_Z;
     const float z1 = Z - 1.4f, z2 = Z + 1.4f;
     const float y1 = 1.1f, y2 = 2.5f;
 
     glPushAttrib(GL_ENABLE_BIT | GL_CURRENT_BIT | GL_TEXTURE_BIT);
-    if (texture == 0) texture = MakeSignTexture();
+    if (!loaded && FileExists(FILE_NAME))
+    {
+        sign.Load((char*)FILE_NAME);
+        loaded = true;
+    }
 
+    
     glDisable(GL_TEXTURE_2D);
     glColor3f(0.40f, 0.25f, 0.12f);
     static GLUquadric* q = gluNewQuadric();
@@ -1097,15 +1050,28 @@ void JellyfishField::DrawSign() const
     glPopMatrix();
 
     glDisable(GL_LIGHTING);
-    glEnable(GL_TEXTURE_2D);
-    glBindTexture(GL_TEXTURE_2D, texture);
-    glTexEnvi(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_REPLACE);
+
+   
+    glColor3f(0.30f, 0.18f, 0.08f);
+    glPushMatrix();
+    glTranslatef(X, (y1 + y2) * 0.5f, Z);
+    Box(0.30f, y2 - y1 + 0.3f, z2 - z1 + 0.3f);
+    glPopMatrix();
+
+    
+    glColor3f(0.92f, 0.90f, 0.84f);
+    if (loaded)
+    {
+        sign.Use();
+        glTexEnvi(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_REPLACE);
+    }
 
     glBegin(GL_QUADS);
     glTexCoord2f(0, 0); glVertex3f(X + 0.16f, y1, z2);
     glTexCoord2f(1, 0); glVertex3f(X + 0.16f, y1, z1);
     glTexCoord2f(1, 1); glVertex3f(X + 0.16f, y2, z1);
     glTexCoord2f(0, 1); glVertex3f(X + 0.16f, y2, z2);
+
     glTexCoord2f(0, 0); glVertex3f(X - 0.16f, y1, z1);
     glTexCoord2f(1, 0); glVertex3f(X - 0.16f, y1, z2);
     glTexCoord2f(1, 1); glVertex3f(X - 0.16f, y2, z2);
@@ -1115,3 +1081,7 @@ void JellyfishField::DrawSign() const
     glTexEnvi(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_MODULATE);
     glPopAttrib();
 }
+
+
+
+
