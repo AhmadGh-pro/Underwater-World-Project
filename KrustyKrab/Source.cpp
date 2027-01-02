@@ -11,13 +11,17 @@
 #include <stdlib.h>
 #include "KrustyKrab.h"
 #include "Environment.h"
-
+#include "RocketPad/RocketPad.h"
+#include "Marina/Marina.h"
 Camera MyCamera;
 KrustyKrab restaurant;
 Environment environment;
 
 // Collision: true = on, false = off (key C toggles it while running).
 bool collisionOn = true;
+
+RocketPad rocketPad;
+Marina marina;
 
 void Key(bool* keys, float speed)
 {
@@ -257,6 +261,15 @@ int InitGL(GLvoid)										// All Setup For OpenGL Goes Here
 
 		return FALSE;
 	}
+	if (!rocketPad.Initialize())
+    return FALSE;
+
+	if (!marina.Initialize())
+	{
+		MessageBox(NULL, "Failed to load marina textures!",
+				   "Marina Error", MB_OK | MB_ICONERROR);
+		return FALSE;
+	}
 
 	return TRUE;	// Initialization Went OK
 }
@@ -280,8 +293,11 @@ int DrawGLScene(GLvoid)						//الرسم هنا
 {
     restaurant.ToggleDoorNear(MyCamera.Position.x, MyCamera.Position.z,
                               MyCamera.View.x, MyCamera.View.z);
+    marina.Interact(MyCamera.Position.x, MyCamera.Position.z);
     keys['F'] = false;
 }
+	if (keys['G']) { marina.ToggleLamp(); keys['G'] = false; }
+	if (keys['H']) { marina.ToggleCurtains(); keys['H'] = false; }
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
     // 1. Water background
@@ -299,8 +315,16 @@ int DrawGLScene(GLvoid)						//الرسم هنا
     // 3. Environment
     environment.DrawWorld(nightMode);
 
-    // 4. Restaurant
+    // 4.Rocket
+
+if (keys[VK_SPACE]) { rocketPad.Launch(); keys[VK_SPACE] = false; }
+if (keys['R']) { rocketPad.Reset(); keys['R'] = false; }
+rocketPad.Draw();
+	// 5. Restaurant
     restaurant.Draw();
+
+    // 6. Sea port
+    marina.Draw(nightMode);
 
     return TRUE;
 }
@@ -719,6 +743,8 @@ int WINAPI WinMain(HINSTANCE	hInstance,			// Instance
 
 					environment.Update(deltaTime);
 					restaurant.Update(deltaTime);
+					rocketPad.Update(deltaTime);
+					marina.Update(deltaTime);
 
 					if (keys['C'])
 					{
@@ -726,6 +752,7 @@ int WINAPI WinMain(HINSTANCE	hInstance,			// Instance
 						keys['C'] = false;
 					}
 					restaurant.SetCollision(collisionOn);
+					marina.SetCollision(collisionOn);
 
 					const Vector3dStruct oldPosition = MyCamera.Position;
 
@@ -734,6 +761,17 @@ int WINAPI WinMain(HINSTANCE	hInstance,			// Instance
 					restaurant.Collide(oldPosition.x, oldPosition.y,
 						oldPosition.z, MyCamera.Position.x,
 						MyCamera.Position.y, MyCamera.Position.z);
+
+					if (collisionOn)
+				rocketPad.Collide(oldPosition.x, oldPosition.z,
+					MyCamera.Position.x, MyCamera.Position.y, MyCamera.Position.z);
+
+						marina.Collide(oldPosition.x, oldPosition.y,
+							oldPosition.z, MyCamera.Position.x,
+							MyCamera.Position.y, MyCamera.Position.z);
+						marina.UpdatePlayer((float)MyCamera.Position.x,
+						(float)MyCamera.Position.y,
+						(float)MyCamera.Position.z);
 
 					restaurant.UpdateSound((float)MyCamera.Position.x,
 						(float)MyCamera.Position.y,
